@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useAlbum } from "../context/AlbumContext";
 
 const wings = [
-  { section: 2 as const, label: "Подъезд 2", hint: "квартиры 73–144", x: 620, y: 430, w: 620, h: 620 },
-  { section: 1 as const, label: "Подъезд 1", hint: "квартиры 1–72", x: 1540, y: 400, w: 640, h: 650 },
+  { section: 2 as const, label: "Подъезд 2", hint: "квартиры 73–144", x: 580, y: 135, w: 931, h: 1072 },
+  { section: 1 as const, label: "Подъезд 1", hint: "квартиры 1–72", x: 1514, y: 89, w: 719, h: 943 },
 ];
 
 export function BuildingView() {

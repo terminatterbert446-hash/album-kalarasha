@@ -54,15 +54,37 @@ def area_stacks(page):
     return rows
 
 
+# Смещение рамки от центра красной таблицы площадей. Снято с разметки подъезда 1.
+SHAPES = {
+    1: (-154.6, -137.7, 177.7, 183.0),
+    2: (-60.6, -242.6, 176.5, 372.6),
+    3: (-160.2, -50.8, 184.3, 218.3),
+    4: (-41.8, -50.8, 177.7, 216.1),
+    5: (-45.6, -55.2, 179.9, 220.5),
+    6: (-150.8, -253.6, 193.1, 385.9),
+    7: (-147.4, -139.9, 172.1, 181.9),
+    8: (-38.7, -134.4, 178.8, 179.7),
+}
+# Подъезд 2 — зеркало: какая форма подъезда 1 садится на это место.
+MIRROR_FROM = {7: 2, 8: 1, 6: 3, 5: 4, 1: 8, 4: 5, 2: 7, 3: 6}
+
+
 def boxes_for(section: int, rows):
-    spots = []
+    centers = {}
     for row, positions in ORDER[section].items():
-        centers = rows[row]
-        if len(centers) != len(positions):
-            raise SystemExit(f"подъезд {section} ряд {row}: {len(centers)} вместо {len(positions)} {centers}")
-        for position, (cx, cy) in zip(positions, centers):
-            w, h = 92, 132
-            spots.append((position, cx - w / 2, cy - h / 2, w, h))
+        found = rows[row]
+        if len(found) != len(positions):
+            raise SystemExit(f"подъезд {section} ряд {row}: {len(found)} вместо {len(positions)} {found}")
+        for position, point in zip(positions, found):
+            centers[position] = point
+    spots = []
+    for position, (cx, cy) in centers.items():
+        if section == 1:
+            dx, dy, w, h = SHAPES[position]
+        else:
+            dx, dy, w, h = SHAPES[MIRROR_FROM[position]]
+            dx = -(dx + w)
+        spots.append((position, cx + dx, cy + dy, w, h))
     return spots
 
 
@@ -106,8 +128,12 @@ def main():
         print(key, "spots", len(spots), "page", round(page.rect.width, 1), round(page.rect.height, 1))
 
         if floor == 3:
-            for position, x, y, w, h in spots:
-                clip = fitz.Rect(x, y, x + w, y + h)
+            centers = {}
+            for row, positions in ORDER[section].items():
+                for position, point in zip(positions, area_stacks(page)[row]):
+                    centers[position] = point
+            for position, (cx, cy) in centers.items():
+                clip = fitz.Rect(cx - 78, cy - 70, cx + 78, cy + 90)
                 unit = page.get_pixmap(matrix=fitz.Matrix(3.2, 3.2), clip=clip, alpha=False)
                 unit.save(UNITS / f"e{section}-{position:02d}.png")
     lines.append("};")

@@ -61,7 +61,7 @@ export function FloorPlan() {
         <div className="relative bg-white">
           <img src={plan} alt={`План ${floor} этажа, подъезд ${section}`} className="block w-full" />
           <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} className="absolute inset-0 h-full w-full">
-            {sheet.spots.map((spot) => {
+            {[...sheet.spots].sort((a, b) => b.h - a.h).map((spot) => {
               const index = (floor - 1) * 8 + (spot.position - 1);
               const id = section === 1 ? index + 1 : 72 + index + 1;
               const apt = getApartment(id);
